@@ -1,4 +1,4 @@
-# 🔮  Cyber-Tarot State-Space Engine
+# 🔮  Cyber-Tarot
 
 > *"Not mysticism—just a bijective mapping from 78 Tarot states to $\mathbb{N} = \{0, 1, \dots, 77\}$ with cryptographic random sampling."*
 
