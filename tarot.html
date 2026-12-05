@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Null_Silence | Cyber-Tarot State-Space Engine</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --gold: #d29922;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg); color: var(--text); margin: 0; padding: 24px 16px;
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .container { max-width: 820px; width: 100%; }
+    header { text-align: center; margin-bottom: 28px; }
+    h1 { font-size: 1.8rem; margin: 0 0 8px; letter-spacing: 0.5px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .input-box {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; margin-bottom: 24px;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 16px;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    button {
+      padding: 11px 20px; border-radius: 8px; border: none; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-secondary { background: #21262d; color: var(--text); border: 1px solid var(--border); }
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .tarot-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pos-tag { font-size: 0.78rem; text-transform: uppercase; color: var(--accent); letter-spacing: 0.8px; margin-bottom: 8px; }
+    .card-id { font-family: monospace; color: var(--muted); font-size: 0.85rem; }
+    .card-name { font-size: 1.25rem; font-weight: 700; margin: 6px 0; color: var(--gold); }
+    .orientation {
+      display: inline-block; font-size: 0.82rem; padding: 3px 8px; border-radius: 6px;
+      background: #21262d; margin-bottom: 12px; width: fit-content;
+    }
+    .upright { color: #3fb950; }
+    .reversed { color: #f85149; }
+    .motif { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+    .prompt-box {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; display: none;
+    }
+    textarea {
+      width: 100%; height: 130px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-size: 0.88rem; margin: 10px 0; resize: vertical;
+    }
+    footer {
+      margin-top: auto; padding-top: 32px; text-align: center;
+      color: var(--muted); font-size: 0.82rem; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Null_Silence | Cyber-Tarot Engine</h1>
+      <div class="subtitle">
+        Bijective mapping of 78 Tarot states to &#8469; = {0, 1, ..., 77} with cryptographic random sampling.<br/>
+        100% Free &amp; Client-Side &bull; For lighthearted reflection, stochastic intuition, and fun.
+      </div>
+    </header>
+
+    <div class="input-box">
+      <label for="question">Your Question or Current Context (Optional — helps frame your reading):</label>
+      <input type="text" id="question" placeholder="e.g., Should I focus on my new research direction or refine my current manuscript?" />
+      <div class="btn-row">
+        <button class="btn-primary" onclick="drawCards()">Draw 3-Card Spread</button>
+        <button class="btn-secondary" id="copyBtn" style="display:none;" onclick="copyPrompt()">Copy Prompt for AI / Reader</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="prompt-box" id="promptBox">
+      <div style="font-size: 0.9rem; font-weight: 600;">Ready-to-Paste Interpretation Prompt (Zero Cost — Paste into any AI or send to a reader):</div>
+      <textarea id="promptText" readonly></textarea>
+      <button class="btn-secondary" onclick="copyPrompt()">Copy Text to Clipboard</button>
+      <span id="copyStatus" style="margin-left: 10px; font-size: 0.85rem; color: #3fb950;"></span>
+    </div>
+
+    <footer>
+      Built by <strong>Null_Silence Independent Research Lab</strong>.<br/>
+      Disclaimer: Purely stochastic simulation for entertainment and self-reflection only.
+    </footer>
+  </div>
+
+  <script>
+    const MAJOR = [
+      ["0. The Fool", "New beginnings, leap of faith, spontaneity, unconditioned potential"],
+      ["I. The Magician", "Resourcefulness, willpower, skill manifestation, focused action"],
+      ["II. The High Priestess", "Intuition, subconscious insight, inner stillness, hidden variables"],
+      ["III. The Empress", "Creativity, organic growth, abundance, nurturing ideas"],
+      ["IV. The Emperor", "Structure, analytical rigor, discipline, stable foundations"],
+      ["V. The Hierophant", "Tradition, established paradigms, mentorship, structured systems"],
+      ["VI. The Lovers", "Alignment, meaningful choices, harmony, value-driven decisions"],
+      ["VII. The Chariot", "Determination, directional momentum, overcoming resistance"],
+      ["VIII. Strength", "Inner resilience, patience, quiet mastery, steady endurance"],
+      ["IX. The Hermit", "Solitude, deep introspection, independent inquiry, stepping back"],
+      ["X. Wheel of Fortune", "Cycles, turning points, stochastic shifts, macro-dynamics"],
+      ["XI. Justice", "Objectivity, cause and effect, equilibrium, clear evaluation"],
+      ["XII. The Hanged Man", "Strategic pause, shifting perspective, letting go of rigid assumptions"],
+      ["XIII. Death", "Fundamental transformation, closing an old chapter, renewal"],
+      ["XIV. Temperance", "Moderation, synthesis of ideas, steady calibration, balance"],
+      ["XV. The Devil", "Attachment, self-imposed constraints, over-analyzing shadow loops"],
+      ["XVI. The Tower", "Sudden disruption, breaking outdated models, abrupt awakening"],
+      ["XVII. The Star", "Clarity, quiet hope, renewed inspiration, long-term vision"],
+      ["XVIII. The Moon", "Ambiguity, latent noise, navigating uncertainty, intuition"],
+      ["XIX. The Sun", "Vitality, breakthrough clarity, warmth, transparent success"],
+      ["XX. Judgement", "Reckoning, decisive awakening, synthesis of past lessons"],
+      ["XXI. The World", "Completion, integration, holistic fulfillment, cycle closure"]
+    ];
+
+    const SUITS = [
+      ["Wands", "Action, drive, creative energy"],
+      ["Cups", "Emotion, intuition, interpersonal resonance"],
+      ["Swords", "Intellect, logic, analytical clarity or tension"],
+      ["Pentacles", "Material reality, practical execution, stability"]
+    ];
+
+    const RANKS = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Page", "Knight", "Queen", "King"];
+
+    const DECK = [];
+    MAJOR.forEach(([name, theme], idx) => DECK.push({ id: idx, name, theme }));
+    let idCounter = 22;
+    SUITS.forEach(([suit, sTheme]) => {
+      RANKS.forEach(rank => {
+        DECK.push({ id: idCounter++, name: `${rank} of ${suit}`, theme: `${sTheme} (${rank} stage)` });
+      });
+    });
+
+    function cryptoRandomInt(max) {
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      return array[0] % max;
+    }
+
+    function drawCards() {
+      const indices = [];
+      while (indices.length < 3) {
+        const candidate = cryptoRandomInt(78);
+        if (!indices.includes(candidate)) indices.push(candidate);
+      }
+
+      const positions = [
+        "1. Current State / Root Context",
+        "2. Core Challenge / Hidden Dynamics",
+        "3. Forward Trajectory / Actionable Lens"
+      ];
+
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+      const drawnSummary = [];
+
+      indices.forEach((idx, i) => {
+        const card = DECK[idx];
+        const isUpright = cryptoRandomInt(2) === 0;
+        const orientText = isUpright ? "Upright (+)" : "Reversed (-)";
+        const orientClass = isUpright ? "upright" : "reversed";
+
+        drawnSummary.push(`${positions[i]}: ${card.name} [${orientText}] — Core Motif: ${card.theme}`);
+
+        const el = document.createElement("div");
+        el.className = "tarot-card";
+        el.innerHTML = `
+          <div>
+            <div class="pos-tag">${positions[i]}</div>
+            <div class="card-id">State #${String(card.id).padStart(2, "0")} &isin; {0..77}</div>
+            <div class="card-name">${card.name}</div>
+            <div class="orientation ${orientClass}">${orientText}</div>
+          </div>
+          <div class="motif">${card.theme}</div>
+        `;
+        grid.appendChild(el);
+      });
+
+      const q = document.getElementById("question").value.trim() || "General reflection on my current path";
+      const prompt = `I just drew a 3-card Tarot spread using a cryptographic random sampler. Please act as a thoughtful, psychologically grounded Tarot reader and interpret these cards in light of my situation.\n\nMy Question / Context: "${q}"\n\nDrawn Cards:\n- ${drawnSummary.join("\n- ")}\n\nPlease provide a clear, encouraging, and insightful reflection connecting the three positions together.`;
+
+      document.getElementById("promptText").value = prompt;
+      document.getElementById("promptBox").style.display = "block";
+      document.getElementById("copyBtn").style.display = "inline-block";
+      document.getElementById("copyStatus").textContent = "";
+    }
+
+    function copyPrompt() {
+      const textarea = document.getElementById("promptText");
+      textarea.select();
+      document.execCommand("copy");
+      document.getElementById("copyStatus").textContent = "Copied! Paste it into any AI or send to a reader.";
+    }
+  </script>
+</body>
+</html>
+
