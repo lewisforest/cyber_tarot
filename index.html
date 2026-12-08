@@ -99,6 +99,18 @@
     <div class="prompt-box" id="promptBox">
       <div style="font-size: 0.92rem; font-weight: 600;">Ready to interpret? Copy this prompt and paste it into any AI assistant or send it to a Tarot reader:</div>
       <textarea id="promptText" readonly></textarea>
+
+      <details style="margin-top:14px; border-top:1px solid #30363d; padding-top:10px;">
+        <summary style="cursor:pointer; color:#8b949e; font-size:0.9rem;">Optional BYOK: Connect Your Own AI API</summary>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <input type="text" id="apiUrl" placeholder="API URL (https://.../v1/chat/completions)" style="flex:1; min-width:180px;">
+          <input type="text" id="apiModel" placeholder="Model" style="width:130px;">
+          <input type="text" id="apiKey" placeholder="API Key" style="width:130px;">
+          <button onclick="askAI()">Interpret Now</button>
+        </div>
+        <div id="aiOut" style="display:none; background:#0d1117; padding:12px; border-radius:6px; margin-top:10px; white-space:pre-wrap; line-height:1.6;"></div>
+      </details>
+      
       <button class="btn-secondary" onclick="copyPrompt()">Copy to Clipboard</button>
       <span id="copyStatus" style="margin-left: 10px; font-size: 0.85rem; color: #3fb950;"></span>
     </div>
@@ -212,6 +224,25 @@
       document.execCommand("copy");
       document.getElementById("copyStatus").textContent = "Copied! Paste it into any AI or send to a reader.";
     }
+
+    function askAI() {
+      var url = document.getElementById("apiUrl").value.trim();
+      var model = document.getElementById("apiModel").value.trim(); 
+      var key = document.getElementById("apiKey").value.trim();
+      var promptVal = document.getElementById("promptText").value;
+      var out = document.getElementById("aiOut");
+      if (!url || !model || !key) return alert("Please fill API URL, Model, and API Key.");
+      out.style.display = "block";
+      out.textContent = "Generating psychological reflection...";
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({ model: model, messages: [{ role: "user", content: promptVal }] })
+      }).then(function(r) { return r.json(); }).then(function(d) {
+        out.textContent = (d.choices && d.choices[0] && d.choices[0].message.content) || JSON.stringify(d);
+      }).catch(function(e) { out.textContent = "Error: " + e.message; });
+    }
+      
   </script>
 </body>
 </html>
