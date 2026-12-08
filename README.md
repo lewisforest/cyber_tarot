@@ -1,26 +1,21 @@
-# 🔮  Cyber-Tarot
+# 🔮 Stochastic Symbolic Sampler & Projective Reflection Engine
 
-> *"Not mysticism—just a bijective mapping from 78 Tarot states to $\mathbb{N} = \{0, 1, \dots, 77\}$ with cryptographic random sampling."*
+A lightweight, zero-backend interactive web application combining **uniform discrete stochastic sampling** (a 156-state symbolic card & orientation space) with **Jungian projective psychology** and **Bring-Your-Own-Key (BYOK) LLM synthesis**.
 
-### 🚀 Try It Live (Zero Cost, No Sign-up)
-👉 **[Click here to draw your 3-card spread online](https://lewisforest.github.io/cyber_tarot/)**
-
-*(Works directly in your desktop or mobile browser—100% client-side, zero tracking, and completely free.)*
+- 🌐 **Live Interactive Demo:** `https://lewisforest.github.io/cyber_tarot/`
+- 🔒 **Zero-Upload Privacy:** All random draws and prompt assembly run 100% locally in browser memory. Nothing is stored on any server.
 
 ---
 
-### ✨ How It Works
-1. **State-Space Mapping:** Maps all 22 Major Arcana and 56 Minor Arcana cards bijectively onto integers $\{0, 1, \dots, 77\}$.
-2. **Cryptographic Sampling:** Uses the Web Crypto API (`window.crypto.getRandomValues`) to perform sampling without replacement for a classic **3-Card Spread**:
-   - **Position 1:** Current State / Root Context
-   - **Position 2:** Core Challenge / Hidden Dynamics
-   - **Position 3:** Forward Trajectory / Actionable Lens
-3. **Orientation Flip:** Independently assigns `Upright (+)` or `Reversed (-)` via unbiased random bits.
-4. **Zero-Cost AI / Reader Prompt:** Includes a one-click **"Copy Prompt"** button so you can paste your draw directly into your preferred AI assistant or send it to a human reader—*the depth of the reading strictly depends on the intelligence level of your AI (or the psychic prowess of your reader).*
+## 🧠 Core Design & Architecture
+1. **156-State Uniform Discrete Sampler:** Samples without replacement across 78 symbolic archetypes × 2 orientations (`Upright` / `Reversed`), ensuring unbiased stochastic triggers for psychological reflection.
+2. **Projective Prompt Synthesizer:** Formats drawn symbols into a structured, non-deterministic reflection prompt designed for open-ended self-inquiry rather than fatalistic prediction.
+3. **Dual-Mode AI Integration (Zero Server Cost):**
+   - **One-Click Copy:** Copy the structured prompt into any external AI chat interface.
+   - **Optional BYOK:** Connect directly to any OpenAI-compatible HTTPS API endpoint from the browser.
 
 ---
 
-### ⚠️ Disclaimer
-Built purely for lighthearted fun, stochastic intuition, and self-reflection by **Null_Silence Independent Research Lab**.
-
-100% Free & Open Source. Enjoyed the draw? Star the GitHub repo—or drop a message if you'd like to buy the creator a virtual coffee!
+## 🤝 Collaboration & Contact
+Open for computational psychology, gamified assessment, and custom modeling collaborations.  
+欢迎计算心理学、游戏化测评及算法建模合作，如有需求请通过 **GitHub Issues** 联系作者。
