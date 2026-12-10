@@ -77,19 +77,20 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>🔮 Cyber-Tarot</h1>
-      <div class="subtitle">
+    <header style="position:relative;">
+      <button class="btn-secondary" id="langBtn" onclick="toggleLang()" style="position:absolute; right:0; top:0; padding:6px 12px; font-size:0.85rem;">中文</button>
+      <h1 id="tTitle">🔮 Cyber-Tarot</h1>
+      <div class="subtitle" id="tSub">
         Focus on a question on your mind, draw three cards, and uncover a fresh perspective.<br/>
         100% Free &bull; Private &bull; For lighthearted reflection and fun.
       </div>
     </header>
 
     <div class="input-box">
-      <label for="question">What is on your mind? (Optional — helps frame your reading):</label>
+      <label for="question" id="tLabel">What is on your mind? (Optional — helps frame your reading):</label>
       <input type="text" id="question" placeholder="e.g., What should I focus on right now?" />
       <div class="btn-row">
-        <button class="btn-primary" onclick="drawCards()">Draw 3 Cards</button>
+        <button class="btn-primary" id="tDrawBtn" onclick="drawCards()">Draw 3 Cards</button>
         <button class="btn-secondary" id="copyBtn" style="display:none;" onclick="copyPrompt()">Copy Reading for AI / Reader</button>
       </div>
     </div>
@@ -123,6 +124,26 @@
   </div>
 
   <script>
+    let lang = "en";
+
+    function toggleLang() {
+      lang = lang === "en" ? "zh" : "en";
+      document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+      document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "English";
+      document.getElementById("tTitle").textContent = lang === "en" ? "🔮 Cyber-Tarot" : "🔮 赛博塔罗 · 随机象征采样";
+      document.getElementById("tSub").innerHTML = lang === "en"
+        ? "Focus on a question on your mind, draw three cards, and uncover a fresh perspective.<br/>100% Free &bull; Private &bull; For lighthearted reflection and fun."
+        : "心中默念一个问题，抽取三张牌，收获全新的认知视角。<br/>100% 免费 &bull; 纯本地隐私运行 &bull; 仅供自我觉察与轻松娱乐。";
+      document.getElementById("tLabel").textContent = lang === "en"
+        ? "What is on your mind? (Optional — helps frame your reading):"
+        : "心中正在思考什么问题？（选填 — 有助于聚焦解读方向）：";
+      document.getElementById("question").placeholder = lang === "en"
+        ? "e.g., What should I focus on right now?"
+        : "例如：我现阶段最应该把精力聚焦在哪里？";
+      document.getElementById("tDrawBtn").textContent = lang === "en" ? "Draw 3 Cards" : "抽取三张牌";
+      document.getElementById("copyBtn").textContent = lang === "en" ? "Copy Reading for AI / Reader" : "复制提示词给 AI / 解读师";
+      if (document.getElementById("promptBox").style.display === "block") drawCards();
+    }
     const MAJOR = [
       ["0. The Fool", "New beginnings, leap of faith, spontaneity, unconditioned potential"],
       ["I. The Magician", "Resourcefulness, willpower, skill manifestation, focused action"],
@@ -209,9 +230,15 @@
         grid.appendChild(el);
       });
 
-      const q = document.getElementById("question").value.trim() || "General reflection on my current path";
-      const prompt = `I just drew a 3-card Tarot spread. Please act as a thoughtful, psychologically grounded Tarot reader and interpret these cards in light of my situation.\n\nMy Question: "${q}"\n\nDrawn Cards:\n- ${drawnSummary.join("\n- ")}\n\nPlease provide a clear, encouraging, and insightful reflection connecting the three positions together.`;
-
+      const rawQ = document.getElementById("question").value.trim();
+      let prompt = "";
+      if (lang === "zh") {
+        const qZh = rawQ || "当前整体状态与盲区觉察";
+        prompt = `请基于荣格象征心理学，为我解读以下三张无放回随机抽取的塔罗牌（正逆位各占 50% 概率）。\n【聚焦问题】：${qZh}\n\n抽取的牌面：\n- ${drawnSummary.join("\n- ")}\n\n请用深刻、克制、非宿命论的语言分析这些意象映射的心理阻力与行动切口。`;
+      } else {
+        const qEn = rawQ || "General reflection on my current path";
+        prompt = `I just drew a 3-card Tarot spread. Please act as a thoughtful, psychologically grounded Tarot reader and interpret these cards in light of my situation.\n\nMy Question: "${qEn}"\n\nDrawn Cards:\n- ${drawnSummary.join("\n- ")}\n\nPlease provide a clear, encouraging, and insightful reflection connecting the three positions together.`;
+      }
       document.getElementById("promptText").value = prompt;
       document.getElementById("promptBox").style.display = "block";
       document.getElementById("copyBtn").style.display = "inline-block";
